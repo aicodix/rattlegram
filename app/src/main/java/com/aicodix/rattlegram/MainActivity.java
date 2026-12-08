@@ -183,6 +183,8 @@ public class MainActivity extends AppCompatActivity {
 
 	private native boolean createDecoder(int sampleRate);
 
+	private native void ultrasonicDecoder(boolean enabled);
+
 	private native void destroyDecoder();
 
 	private final AudioRecord.OnRecordPositionUpdateListener recordListener = new AudioRecord.OnRecordPositionUpdateListener() {
@@ -335,6 +337,7 @@ public class MainActivity extends AppCompatActivity {
 			AudioRecord testAudioRecord = new AudioRecord(audioSource, recordRate, channelConfig, audioFormat, bufferSize);
 			if (testAudioRecord.getState() == AudioRecord.STATE_INITIALIZED) {
 				if (createDecoder(recordRate)) {
+					ultrasonicDecoder(ultrasonicEnabled);
 					audioRecord = testAudioRecord;
 					recordCount = recordRate / 50;
 					recordBuffer = new short[recordCount * channelCount];
@@ -1094,8 +1097,8 @@ public class MainActivity extends AppCompatActivity {
 		AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.Theme_AlertDialog);
 		builder.setTitle(R.string.enable_ultrasonic)
 			.setMessage(R.string.enable_ultrasonic_prompt)
-			.setPositiveButton(R.string.enable, (dialogInterface, i) -> ultrasonicEnabled = true)
-			.setNegativeButton(R.string.disable, (dialogInterface, i) -> ultrasonicEnabled = false)
+			.setPositiveButton(R.string.enable, (dialogInterface, i) -> ultrasonicDecoder(ultrasonicEnabled = true))
+			.setNegativeButton(R.string.disable, (dialogInterface, i) -> ultrasonicDecoder(ultrasonicEnabled = false))
 			.show();
 	}
 

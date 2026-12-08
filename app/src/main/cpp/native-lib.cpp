@@ -110,6 +110,15 @@ Java_com_aicodix_rattlegram_MainActivity_destroyDecoder(
 	decoder = nullptr;
 }
 
+extern "C" JNIEXPORT void JNICALL
+Java_com_aicodix_rattlegram_MainActivity_ultrasonicDecoder(
+	JNIEnv *,
+	jobject,
+	jboolean enabled) {
+	if (decoder)
+		decoder->ultrasonic(enabled);
+}
+
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_aicodix_rattlegram_MainActivity_createDecoder(
 	JNIEnv *,

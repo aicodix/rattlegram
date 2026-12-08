@@ -54,6 +54,8 @@ struct DecoderInterface {
 
 	virtual int rate() = 0;
 
+	virtual void ultrasonic(bool) = 0;
+
 	virtual ~DecoderInterface() = default;
 };
 
@@ -303,10 +305,19 @@ public:
 			0b110101001, 0b000011111, 0b110000111, 0b110110001});
 		block_dc.samples(filter_length);
 		osc.omega(-2000, RATE);
+		ultrasonic(false);
 	}
 
 	int rate() final {
 		return RATE;
+	}
+
+	// without ultrasonic, only search the carriers the app offers, up to 3000 Hz, with a margin
+	void ultrasonic(bool enabled) final {
+		if (enabled)
+			correlator.carrier_range(-Const::Pi(), Const::Pi());
+		else
+			correlator.carrier_range(-3500 * Const::TwoPi() / RATE, 3500 * Const::TwoPi() / RATE);
 	}
 
 	void staged(float *cfo, int32_t *mode, uint8_t *call) final {
