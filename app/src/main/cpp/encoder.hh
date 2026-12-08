@@ -45,9 +45,9 @@ class Encoder : public EncoderInterface {
 	static const int guard_length = symbol_length / 8;
 	static const int extended_length = symbol_length + guard_length;
 	static const int max_bits = 1360;
-	static const int cor_seq_len = 127;
-	static const int cor_seq_off = 1 - cor_seq_len;
-	static const int cor_seq_poly = 0b10001001;
+	static const int sync_seq_len = 127;
+	static const int sync_seq_off = 1 - sync_seq_len;
+	static const int sync_seq_poly = 0b10001001;
 	static const int pre_seq_len = 255;
 	static const int pre_seq_off = -pre_seq_len / 2;
 	static const int pre_seq_poly = 0b100101011;
@@ -101,16 +101,16 @@ class Encoder : public EncoderInterface {
 		return (carrier + carrier_offset + symbol_length) % symbol_length;
 	}
 
-	void schmidl_cox() {
-		CODE::MLS seq(cor_seq_poly);
-		float factor = std::sqrt(float(2 * symbol_length) / cor_seq_len);
+	void sync_symbol() {
+		CODE::MLS seq(sync_seq_poly);
+		float factor = std::sqrt(float(2 * symbol_length) / sync_seq_len);
 		for (int i = 0; i < symbol_length; ++i)
 			freq[i] = 0;
-		freq[bin(cor_seq_off - 2)] = factor;
-		for (int i = 0; i < cor_seq_len; ++i)
-			freq[bin(2 * i + cor_seq_off)] = nrz(seq());
-		for (int i = 0; i < cor_seq_len; ++i)
-			freq[bin(2 * i + cor_seq_off)] *= freq[bin(2 * (i - 1) + cor_seq_off)];
+		freq[bin(sync_seq_off - 2)] = factor;
+		for (int i = 0; i < sync_seq_len; ++i)
+			freq[bin(2 * i + sync_seq_off)] = nrz(seq());
+		for (int i = 0; i < sync_seq_len; ++i)
+			freq[bin(2 * i + sync_seq_off)] *= freq[bin(2 * (i - 1) + sync_seq_off)];
 		transform();
 	}
 
@@ -228,7 +228,7 @@ public:
 				}
 				--count_down;
 			case 4:
-				schmidl_cox();
+				sync_symbol();
 				data_symbol = true;
 				--count_down;
 				break;

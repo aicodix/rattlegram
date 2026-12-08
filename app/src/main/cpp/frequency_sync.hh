@@ -9,7 +9,7 @@ Copyright 2026 Ahmet Inan <inan@aicodix.de>
 #include "fft.hh"
 #include "unit_circle.hh"
 
-// Drop-in replacement for the Schmidl & Cox correlator, after the sync detection of robusto.
+// Sync detection in the frequency domain, after that of robusto.
 // The sync symbol repeats every symbol_len samples, a symbol of two identical halves, so within
 // it the tones only fall on even bins of an FFT twice as long. Every symbol_len samples it takes
 // a Hann window over the last two halves at search_pos and an FFT of it, which keeps the tones
@@ -21,10 +21,10 @@ Copyright 2026 Ahmet Inan <inan@aicodix.de>
 // and the phase of the sum gives the timing modulo half a symbol. It keeps the best window until
 // the next is worse, then picks the start among the candidates within half a symbol of that window
 // by the correlation of the two halves, which also gives the fraction of a tone of the CFO.
-// Unlike Schmidl & Cox, whose metric is bounded by the SNR over the whole bandwidth of the input,
-// only the tones count, so it doesn't lose sensitivity at higher sample rates. Searching all
-// shifts lets noise reach a metric of about 0.36 at 48000 Hz, and tones, chirps, hum and
-// harmonics stay below 0.34, so the threshold is 0.4. A clean sync gives about one.
+// Unlike a correlation in the time domain, whose metric is bounded by the SNR over the whole
+// bandwidth of the input, only the tones count, so it doesn't lose sensitivity at higher sample
+// rates. Searching all shifts lets noise reach a metric of about 0.36 at 48000 Hz, and tones,
+// chirps, hum and harmonics stay below 0.34, so the threshold is 0.4. A clean sync gives about one.
 // carrier_range() limits the search to carriers between two frequencies, which keeps signals
 // outside of it, such as ultrasonic ones, from being found. If the ratios that range reads fit
 // into half the spectrum, it only takes those ratios and searches the shifts directly, as two
@@ -84,7 +84,7 @@ public:
 	value metric = 0;
 
 	// sequence holds the known ratio of each tone to the one before it, at the bin of that tone in an FFT
-	// of half a symbol, as for the Schmidl & Cox correlator, and sums to the number of tone pairs
+	// of half a symbol, and sums to the number of tone pairs
 	FrequencySync(const cmplx *sequence, value threshold = value(0.4)) : threshold(threshold) {
 		for (int i = 0; i < fft_len; ++i)
 			win[i] = value(0.5) - value(0.5) * DSP::UnitCircle<value>::cos(i, fft_len);

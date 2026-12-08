@@ -77,9 +77,9 @@ class Decoder : public DecoderInterface {
 	static const int stft_length = extended_length / 2;
 	static const int window_length = 2 * stft_length;
 	static const int dB_min = -96, dB_max = 0;
-	static const int cor_seq_len = 127;
-	static const int cor_seq_off = 1 - cor_seq_len;
-	static const int cor_seq_poly = 0b10001001;
+	static const int sync_seq_len = 127;
+	static const int sync_seq_off = 1 - sync_seq_len;
+	static const int sync_seq_poly = 0b10001001;
 	static const int pre_seq_len = 255;
 	static const int pre_seq_off = -pre_seq_len / 2;
 	static const int pre_seq_poly = 0b100101011;
@@ -89,7 +89,7 @@ class Decoder : public DecoderInterface {
 	static const int search_position = extended_length;
 	DSP::FastFourierTransform<symbol_length, cmplx, -1> fwd;
 	DSP::FastFourierTransform<stft_length, cmplx, -1> stft;
-	FrequencySync<float, cmplx, search_position, symbol_length / 2, guard_length> correlator;
+	FrequencySync<float, cmplx, search_position, symbol_length / 2, guard_length> sync;
 	DSP::BlockDC<float, float> block_dc;
 	DSP::Hilbert<cmplx, filter_length> hilbert;
 	DSP::BipBuffer<cmplx, buffer_length> buffer;
@@ -179,12 +179,12 @@ class Decoder : public DecoderInterface {
 		return cons;
 	}
 
-	const cmplx *corSeq() {
-		CODE::MLS seq(cor_seq_poly);
+	const cmplx *syncSeq() {
+		CODE::MLS seq(sync_seq_poly);
 		for (int i = 0; i < symbol_length / 2; ++i)
 			freq[i] = 0;
-		for (int i = 0; i < cor_seq_len; ++i)
-			freq[(i + cor_seq_off / 2 + symbol_length / 2) % (symbol_length / 2)] = nrz(seq());
+		for (int i = 0; i < sync_seq_len; ++i)
+			freq[(i + sync_seq_off / 2 + symbol_length / 2) % (symbol_length / 2)] = nrz(seq());
 		return freq;
 	}
 
@@ -295,7 +295,7 @@ class Decoder : public DecoderInterface {
 	}
 
 public:
-	Decoder() : correlator(corSeq()), crc(0xA8F4), lowpass(1, symbol_length), window(&hann, &lowpass) {
+	Decoder() : sync(syncSeq()), crc(0xA8F4), lowpass(1, symbol_length), window(&hann, &lowpass) {
 		CODE::BoseChaudhuriHocquenghemGenerator<255, 71>::matrix(generator, true, {
 			0b100011101, 0b101110111, 0b111110011, 0b101101001,
 			0b110111101, 0b111100111, 0b100101011, 0b111010111,
@@ -315,9 +315,9 @@ public:
 	// without ultrasonic, only search the carriers the app offers, up to 3000 Hz, with a margin
 	void ultrasonic(bool enabled) final {
 		if (enabled)
-			correlator.carrier_range(-Const::Pi(), Const::Pi());
+			sync.carrier_range(-Const::Pi(), Const::Pi());
 		else
-			correlator.carrier_range(-3500 * Const::TwoPi() / RATE, 3500 * Const::TwoPi() / RATE);
+			sync.carrier_range(-3500 * Const::TwoPi() / RATE, 3500 * Const::TwoPi() / RATE);
 	}
 
 	void staged(float *cfo, int32_t *mode, uint8_t *call) final {
@@ -357,9 +357,9 @@ public:
 	bool feed(const int16_t *audio_buffer, int sample_count, int channel_select) final {
 		assert(sample_count <= extended_length);
 		for (int i = 0; i < sample_count; ++i) {
-			if (correlator(buffer(convert(audio_buffer, channel_select, i)))) {
-				stored_cfo_rad = correlator.cfo_rad;
-				stored_position = correlator.symbol_pos + accumulated;
+			if (sync(buffer(convert(audio_buffer, channel_select, i)))) {
+				stored_cfo_rad = sync.cfo_rad;
+				stored_position = sync.symbol_pos + accumulated;
 				stored_check = true;
 			}
 			if (++accumulated == extended_length)
