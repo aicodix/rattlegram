@@ -112,11 +112,11 @@ public:
 			kern[i] = conj(kern[i]) / value(fft_len * pairs);
 	}
 
-	// carriers from min_rad to max_rad, the whole spectrum if that covers it, which is the default
+	// carriers from min_rad to max_rad, each limited to the spectrum, from -pi to pi, which is the default
 	void carrier_range(value min_rad, value max_rad) {
-		shift_low = std::floor(min_rad * fft_len / Const::TwoPi());
-		shift_high = std::ceil(max_rad * fft_len / Const::TwoPi());
-		if (shift_low < -symbol_len || shift_high > symbol_len - 1 || shift_low > shift_high) {
+		shift_low = std::max<int>(std::floor(min_rad * fft_len / Const::TwoPi()), -symbol_len);
+		shift_high = std::min<int>(std::ceil(max_rad * fft_len / Const::TwoPi()), symbol_len - 1);
+		if (shift_low > shift_high) {
 			shift_low = -symbol_len;
 			shift_high = symbol_len - 1;
 		}
