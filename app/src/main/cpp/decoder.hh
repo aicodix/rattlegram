@@ -118,6 +118,8 @@ class Decoder : public DecoderInterface {
 	float staged_cfo_rad = 0;
 	uint64_t staged_call = 0;
 	bool stored_check = false;
+	bool ultrasonic_enabled = false;
+	bool analytic_input = false;
 	bool staged_check = false;
 	const cmplx *buf;
 
@@ -312,12 +314,18 @@ public:
 		return RATE;
 	}
 
-	// without ultrasonic, only search the carriers the app offers, up to 3000 Hz, with a margin
+	// the app offers carriers from 1000 Hz, up to 3000 Hz without ultrasonic, so search them with a margin
+	// of 500 Hz. Only analytic input can have carriers below zero, the Hilbert transform removes them from
+	// real input
+	void search_range() {
+		float highest = ultrasonic_enabled ? Const::Pi() : 3500 * Const::TwoPi() / RATE;
+		float lowest = analytic_input ? -highest : 500 * Const::TwoPi() / RATE;
+		sync.carrier_range(lowest, highest);
+	}
+
 	void ultrasonic(bool enabled) final {
-		if (enabled)
-			sync.carrier_range(-Const::Pi(), Const::Pi());
-		else
-			sync.carrier_range(-3500 * Const::TwoPi() / RATE, 3500 * Const::TwoPi() / RATE);
+		ultrasonic_enabled = enabled;
+		search_range();
 	}
 
 	void staged(float *cfo, int32_t *mode, uint8_t *call) final {
@@ -356,6 +364,10 @@ public:
 
 	bool feed(const int16_t *audio_buffer, int sample_count, int channel_select) final {
 		assert(sample_count <= extended_length);
+		if (analytic_input != (channel_select == 4)) {
+			analytic_input = channel_select == 4;
+			search_range();
+		}
 		for (int i = 0; i < sample_count; ++i) {
 			if (sync(buffer(convert(audio_buffer, channel_select, i)))) {
 				stored_cfo_rad = sync.cfo_rad;
