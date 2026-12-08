@@ -104,7 +104,7 @@
 	<string name="payload_unknown">Payload unknown</string>
 	<string name="force_quit_prompt">Are you sure you want to force quit the app?</string>
 	<string name="delete_messages_prompt">Are you sure you want to permanently delete all of the messages?</string>
-	<string name="enable_ultrasonic_prompt">Are you sure you want to enable transmission at ultrasonic frequencies?
+	<string name="enable_ultrasonic_prompt">Are you sure you want to enable transmission and reception at ultrasonic frequencies?
 \n\nWARNING:\nThe higher sampling rates (44.1 and 48 kHz) enable carrier frequencies above 16 kHz for ultrasonic transmissions. Prolonged exposure to high pitched sounds can damage your hearing, even if you can\'t hear them.
 	</string>
 	<string name="privacy_policy">Privacy Policy</string>
