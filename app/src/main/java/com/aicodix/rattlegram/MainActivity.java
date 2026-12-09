@@ -1189,7 +1189,7 @@ public class MainActivity extends AppCompatActivity {
 	private void transmitMessage(String message) {
 		stopListening();
 		byte[] mesg = Arrays.copyOf(message.getBytes(StandardCharsets.UTF_8), payload.length);
-		if (message.length() == 0)
+		if (message.isEmpty())
 			addLine(callSign.trim(), getString(R.string.sent_ping));
 		else
 			addMessage(callSign.trim(), getString(R.string.transmitted), new String(mesg).trim());
