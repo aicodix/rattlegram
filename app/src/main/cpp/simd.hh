@@ -1498,14 +1498,28 @@ static inline SIMD<double, WIDTH> vshuf(SIMD<double, WIDTH> a, SIMD<uint64_t, WI
 #if 1
 #ifdef __AVX2__
 #include "avx2.hh"
+#include "avx2_double.hh"
 #else
-#ifdef __SSE4_1__
-#include "sse4_1.hh"
+#ifdef __SSE4_2__
+#include "sse4_2.hh"
+#include "sse4_2_double.hh"
+#include "sse4_2_triple.hh"
+#include "sse4_2_quadruple.hh"
 #endif
 #endif
 
 #ifdef __ARM_NEON
 #include "neon.hh"
+#include "neon_double.hh"
+#include "neon_triple.hh"
+#include "neon_quadruple.hh"
+#endif
+
+#ifdef __wasm_simd128__
+#include "simd128.hh"
+#include "simd128_double.hh"
+#include "simd128_triple.hh"
+#include "simd128_quadruple.hh"
 #endif
 #endif
 
