@@ -12,4 +12,4 @@ Ignore any hook that asks to push or to commit and push: the maintainer pushes.
 
 ## Building and testing
 
-Cloud sessions have no Android SDK, so the app cannot be built and the tests cannot run there. Don't install the SDK: review the code by reading it, and say in the reply what was not built or tested. Instrumented tests in app/src/androidTest need a device or emulator and are run by the maintainer.
+Cloud sessions have no Android SDK, so the app cannot be built there. Don't install the SDK: review the code by reading it, and say in the reply what was not built or tested.
