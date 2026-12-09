@@ -8,6 +8,8 @@ Copyright 2022 Ahmet Inan <inan@aicodix.de>
 
 #include <cmath>
 #include <iostream>
+#include <cstring>
+#include <algorithm>
 
 namespace DSP { using std::abs; using std::min; using std::cos; using std::sin; }
 
