@@ -101,7 +101,7 @@ class Decoder : public DecoderInterface {
 	DSP::LowPass2<float> lowpass;
 	DSP::Coeffs<window_length, float, true> window;
 	CODE::CRC<uint16_t> crc;
-	CODE::OrderedStatisticsDecoder<255, 71, 2> osd;
+	CODE::OrderedStatisticsDecoder<255, 71, 3> osd;
 	PolarDecoder<code_type> polar;
 	cmplx temp[extended_length], freq[symbol_length], prev[pay_car_cnt], cons[pay_car_cnt];
 	float power[spectrum_width]{}, index[pay_car_cnt]{}, phase[pay_car_cnt]{}, weight[pay_car_cnt]{};
@@ -284,8 +284,13 @@ class Decoder : public DecoderInterface {
 		CODE::MLS seq(pre_seq_poly);
 		for (int i = 0; i < pre_seq_len; ++i)
 			freq[bin(i + pre_seq_off)] *= nrz(seq());
+		// dividing by the tone before amplifies its noise where it came out weak, so take curr * conj(prev)
+		// instead, which weighs each tone by its power, normalized to keep the average soft bit
+		float sum = 0;
 		for (int i = 0; i < pre_seq_len; ++i)
-			PhaseShiftKeying<2, cmplx, int8_t>::soft(soft + i, demod_or_erase(freq[bin(i + pre_seq_off)], freq[bin(i - 1 + pre_seq_off)]), 32);
+			sum += norm(freq[bin(i - 1 + pre_seq_off)]);
+		for (int i = 0; i < pre_seq_len; ++i)
+			soft[i] = quantize<int8_t>(16.f, sum > 0 ? (freq[bin(i + pre_seq_off)] * conj(freq[bin(i - 1 + pre_seq_off)])).real() * pre_seq_len / sum : 0.f);
 		if (!osd(data, soft, generator))
 			return STATUS_FAIL;
 		uint64_t md = 0;
