@@ -26,8 +26,8 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.media.AudioAttributes;
 import android.media.AudioFormat;
-import android.media.AudioManager;
 import android.media.AudioRecord;
 import android.media.AudioTrack;
 import android.media.MediaRecorder;
@@ -163,7 +163,21 @@ public class MainActivity extends AppCompatActivity {
 		int guardLength = symbolLength / 8;
 		int extendedLength = symbolLength + guardLength;
 		int bufferSize = 5 * extendedLength * sampleSize * channelCount;
-		audioTrack = new AudioTrack(AudioManager.STREAM_MUSIC, outputRate, channelConfig, audioFormat, bufferSize, AudioTrack.MODE_STREAM);
+		AudioAttributes audioAttributes = new AudioAttributes.Builder()
+			.setUsage(AudioAttributes.USAGE_MEDIA)
+			.setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+			.build();
+		AudioFormat outputFormat = new AudioFormat.Builder()
+			.setEncoding(audioFormat)
+			.setSampleRate(outputRate)
+			.setChannelMask(channelConfig)
+			.build();
+		audioTrack = new AudioTrack.Builder()
+			.setAudioAttributes(audioAttributes)
+			.setAudioFormat(outputFormat)
+			.setBufferSizeInBytes(bufferSize)
+			.setTransferMode(AudioTrack.MODE_STREAM)
+			.build();
 		outputBuffer = new short[extendedLength * channelCount];
 		audioTrack.setPlaybackPositionUpdateListener(outputListener);
 		audioTrack.setPositionNotificationPeriod(extendedLength);
