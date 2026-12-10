@@ -45,11 +45,7 @@ public:
 
 template<typename code_type>
 class PolarDecoder {
-#ifdef __AVX2__
-	typedef SIMD<code_type, 32 / sizeof(code_type)> mesg_type;
-#else
-	typedef SIMD<code_type, 16 / sizeof(code_type)> mesg_type;
-#endif
+	typedef SIMD<code_type, 16> mesg_type;
 	static const int code_order = 11;
 	static const int code_len = 1 << code_order;
 	static const int max_bits = 1360 + 32;

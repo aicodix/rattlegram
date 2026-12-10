@@ -65,7 +65,7 @@ template<int RATE>
 class Decoder : public DecoderInterface {
 	typedef DSP::Complex<float> cmplx;
 	typedef DSP::Const<float> Const;
-	typedef int8_t code_type;
+	typedef int16_t code_type;
 	static const int spectrum_width = 360, spectrum_height = 128;
 	static const int spectrogram_width = 360, spectrogram_height = 128;
 	static const int code_order = 11;
@@ -257,10 +257,12 @@ class Decoder : public DecoderInterface {
 		return sp / np;
 	}
 
+	// more resolution after rounding, which int16_t holds without clipping even the strong tones on
+	// fading channels, quantize() caps the slope
 	void demap() {
 		float pre = precision();
 		for (int i = 0; i < pay_car_cnt; ++i)
-			mod_soft(code + mod_bits * (symbol_number * pay_car_cnt + i), cons[i], pre);
+			mod_soft(code + mod_bits * (symbol_number * pay_car_cnt + i), cons[i], 300 * pre);
 	}
 
 	int preamble() {
