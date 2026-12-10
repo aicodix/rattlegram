@@ -10,12 +10,12 @@
 	<string name="channel_first">Pierwszy</string>
 	<string name="channel_second">Drugi</string>
 	<string name="channel_summation">Sumowanie</string>
-	<string name="channel_analytic">Analiza</string>
+	<string name="channel_analytic">Analityczny</string>
 	<string name="audio_source">Źródło dźwięku</string>
 	<string name="source_default">Domyślne</string>
 	<string name="source_microphone">Mikrofon</string>
 	<string name="source_camcorder">Kamera wideo</string>
-	<string name="source_voice_recognition">Rozpoznawanie głosu</string>
+	<string name="source_voice_recognition">Rozpoznawanie mowy</string>
 	<string name="source_unprocessed">Nieprzetworzone</string>
 	<string name="leading_noise">Szum wstępny</string>
 	<string name="quarter_second">Ćwierć sekundy</string>
@@ -32,7 +32,7 @@
 	<string name="repeater_mode">Tryb papugi</string>
 	<string name="delay">Opóźnienie</string>
 	<string name="no_delay">Brak opóźnienia</string>
-	<string name="debounce">Odbijanie</string>
+	<string name="debounce">Tłumienie odbić</string>
 	<string name="allow_bouncing">Zezwól na odbijanie</string>
 	<string name="night_mode">Tryb nocny</string>
 	<string name="enable">Włącz</string>
@@ -52,35 +52,45 @@
 	<string name="call_hint">Twój znak wywoławczy</string>
 	<string name="message_hint">Treść wiadomości</string>
 	<string name="carrier_frequency">Częstotliwość nośna</string>
-	<string name="audio_init_failed">Nie udało się zainicjować dźwięku. Spróbuj innych ustawień. Wymuszenie zamknięcia i ponowne uruchomienie również może pomóc.</string>
-	<string name="audio_setup_failed">Nie udało się skonfigurować dźwięku. Spróbuj innych ustawień.</string>
-	<string name="audio_permission_denied">Odmowa dostępu do mikrofonu. Sprawdź uprawnienia.</string>
-	<string name="audio_recording_error">Nagrywanie dźwięku nie powiodło się. Sprawdź, czy dostęp nie jest zablokowany. W razie potrzeby uruchom ponownie urządzenie, aby odzyskać dostęp.</string>
+	<string name="audio_init_failed">Inicjalizacja dźwięku nie powiodła się. Spróbuj innych ustawień. Wymuszenie zamknięcia i ponowne uruchomienie również mogą pomóc.</string>
+	<string name="audio_setup_failed">Konfiguracja dźwięku nie powiodła się. Spróbuj innych ustawień.</string>
+	<string name="audio_permission_denied">Brak dostępu do mikrofonu. Sprawdź uprawnienia.</string>
+	<string name="audio_recording_error">Nagrywanie dźwięku nie powiodło się. Sprawdź, czy dostęp nie jest zablokowany. W razie potrzeby uruchom urządzenie ponownie, aby odzyskać dostęp.</string>
 	<string name="listening">Nasłuchiwanie</string>
 	<string name="transmitting">Nadawanie</string>
 	<string name="ignoring">Ignorowanie</string>
 	<string name="spectrum_analyzer">Analizator widma</string>
-	<string name="spectrum_description">Widmo sygnału audio</string>
-	<string name="spectrogram_description">Spektrogram sygnału audio</string>
+	<string name="spectrum_description">Widmo sygnału dźwiękowego</string>
+	<string name="spectrogram_description">Spektrogram sygnału dźwiękowego</string>
 	<string name="from_status">Od %1$s - Tryb %2$d - CFO %3$.2f Hz</string>
 	<plurals name="strong_bytes_left">
 		<item quantity="one">Pozostał %d bajt dla silnej ochrony</item>
+		<item quantity="few">Pozostały %d bajty dla silnej ochrony</item>
+		<item quantity="many">Pozostało %d bajtów dla silnej ochrony</item>
 		<item quantity="other">Pozostało %d bajtów dla silnej ochrony</item>
 	</plurals>
 	<plurals name="medium_bytes_left">
 		<item quantity="one">Pozostał %d bajt dla średniej ochrony</item>
+		<item quantity="few">Pozostały %d bajty dla średniej ochrony</item>
+		<item quantity="many">Pozostało %d bajtów dla średniej ochrony</item>
 		<item quantity="other">Pozostało %d bajtów dla średniej ochrony</item>
 	</plurals>
 	<plurals name="normal_bytes_left">
 		<item quantity="one">Pozostał %d bajt dla normalnej ochrony</item>
+		<item quantity="few">Pozostały %d bajty dla normalnej ochrony</item>
+		<item quantity="many">Pozostało %d bajtów dla normalnej ochrony</item>
 		<item quantity="other">Pozostało %d bajtów dla normalnej ochrony</item>
 	</plurals>
 	<plurals name="over_capacity">
 		<item quantity="one">%d bajt ponad pojemność</item>
+		<item quantity="few">%d bajty ponad pojemność</item>
+		<item quantity="many">%d bajtów ponad pojemność</item>
 		<item quantity="other">%d bajtów ponad pojemność</item>
 	</plurals>
 	<plurals name="bits_flipped">
 		<item quantity="one">Poprawiono %d przekłamanie bitu</item>
+		<item quantity="few">Poprawiono %d przekłamania bitów</item>
+		<item quantity="many">Poprawiono %d przekłamań bitów</item>
 		<item quantity="other">Poprawiono %d przekłamań bitów</item>
 	</plurals>
 	<string name="received">Odebrano</string>
@@ -100,10 +110,10 @@
 	</string>
 	<string name="privacy_policy">Polityka prywatności</string>
 	<string name="privacy_policy_text">Aby dekodować wiadomości tekstowe zakodowane w COFDMTV, Rattlegram potrzebuje dostępu do mikrofonu.
-Dostęp do mikrofonu jest uznawany za wrażliwe uprawnienie i masz prawo wiedzieć, co Rattlegram robi z tym dostępem:
-Dane nagrane z mikrofonu są używane wyłącznie do obsługi dekodera COFDMTV oraz analizatora widma na potrzeby wizualizacji zawartości częstotliwościowej.
-Rattlegram używa bardzo małego bufora tymczasowego w pamięci ulotnej i stale nadpisuje ten bufor nowymi danymi z mikrofonu.
-Wynikowa wiadomość tekstowa z dekodera COFDMTV to jedyne dane, które trafiają do pamięci trwałej na Twoim urządzeniu.</string>
+Dostęp do mikrofonu jest uznawany za wrażliwe uprawnienie, dlatego masz prawo wiedzieć, jak Rattlegram z niego korzysta:
+Dane nagrane z mikrofonu służą wyłącznie do obsługi dekodera COFDMTV oraz analizatora widma do wizualizacji zawartości częstotliwościowej.
+Rattlegram używa bardzo małego bufora tymczasowego w pamięci ulotnej i stale nadpisuje go nowymi danymi z mikrofonu.
+Wynikowa wiadomość tekstowa z dekodera COFDMTV to jedyne dane zapisywane w pamięci trwałej urządzenia.</string>
 	<string name="about">O Rattlegram</string>
 	<string name="base37_characters">(spacja, 0–9, A-Z)</string>
 </resources>
