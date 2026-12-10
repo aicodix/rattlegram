@@ -104,7 +104,7 @@ class Decoder : public DecoderInterface {
 	CODE::OrderedStatisticsDecoder<255, 71, 2> osd;
 	PolarDecoder<code_type> polar;
 	cmplx temp[extended_length], freq[symbol_length], prev[pay_car_cnt], cons[pay_car_cnt];
-	float power[spectrum_width]{}, index[pay_car_cnt]{}, phase[pay_car_cnt]{};
+	float power[spectrum_width]{}, index[pay_car_cnt]{}, phase[pay_car_cnt]{}, weight[pay_car_cnt]{};
 	code_type code[code_len];
 	int8_t generator[255 * 71];
 	int8_t soft[pre_seq_len];
@@ -257,12 +257,22 @@ class Decoder : public DecoderInterface {
 		return sp / np;
 	}
 
+	// dividing by the tone of the symbol before amplifies its noise where it came out weak, so weigh each
+	// tone by its power, which curr * conj(prev) would do, normalized to keep the average precision
+	void weigh() {
+		float sum = 0;
+		for (int i = 0; i < pay_car_cnt; ++i)
+			sum += weight[i] = norm(prev[i]);
+		for (int i = 0; i < pay_car_cnt; ++i)
+			weight[i] = sum > 0 ? weight[i] * pay_car_cnt / sum : 0;
+	}
+
 	// more resolution after rounding, which int16_t holds without clipping even the strong tones on
 	// fading channels, quantize() caps the slope
 	void demap() {
 		float pre = precision();
 		for (int i = 0; i < pay_car_cnt; ++i)
-			mod_soft(code + mod_bits * (symbol_number * pay_car_cnt + i), cons[i], 300 * pre);
+			mod_soft(code + mod_bits * (symbol_number * pay_car_cnt + i), cons[i], 300 * pre * weight[i]);
 	}
 
 	int preamble() {
@@ -414,6 +424,7 @@ public:
 			if (symbol_number >= 0) {
 				for (int i = 0; i < pay_car_cnt; ++i)
 					cons[i] = demod_or_erase(freq[bin(i + pay_car_off)], prev[i]);
+				weigh();
 				compensate();
 				demap();
 			}
