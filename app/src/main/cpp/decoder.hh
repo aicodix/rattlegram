@@ -110,6 +110,7 @@ class Decoder : public DecoderInterface {
 	int8_t soft[pre_seq_len];
 	uint8_t data[(pre_seq_len + 7) / 8];
 	int symbol_number = symbol_count;
+	float frame_scale = 0;
 	int symbol_position = search_position + extended_length;
 	int stored_position = 0;
 	int staged_position = 0;
@@ -235,37 +236,26 @@ class Decoder : public DecoderInterface {
 			cons[i] *= DSP::polar<float>(1, -tse(i + pay_car_off));
 	}
 
-	float precision() {
-		float sp = 0, np = 0;
-		for (int i = 0; i < pay_car_cnt; ++i) {
-			code_type tmp[mod_bits];
-			mod_hard(tmp, cons[i]);
-			cmplx hard = mod_map(tmp);
-			cmplx error = cons[i] - hard;
-			sp += norm(hard);
-			np += norm(error);
-		}
-		return sp / np;
-	}
-
 	// dividing by the tone of the symbol before amplifies its noise where it came out weak, so take
-	// curr * conj(prev), which weighs each tone by its power, normalized by the average power of the
-	// tones before, which also gives the precision estimate the noise as the soft bits see it
+	// curr * conj(prev), which weighs each tone by its power. One scale for the whole frame, from the
+	// power of the tones of the symbol before the payload, as normalizing each symbol by its own power
+	// undoes that weighting across the symbols on fading channels
 	void demod() {
-		float sum = 0;
+		if (symbol_number == 0) {
+			float sum = 0;
+			for (int i = 0; i < pay_car_cnt; ++i)
+				sum += norm(prev[i]);
+			frame_scale = sum > 0 ? pay_car_cnt / sum : 0;
+		}
 		for (int i = 0; i < pay_car_cnt; ++i)
-			sum += norm(prev[i]);
-		float scale = sum > 0 ? pay_car_cnt / sum : 0;
-		for (int i = 0; i < pay_car_cnt; ++i)
-			cons[i] = scale * (freq[bin(i + pay_car_off)] * conj(prev[i]));
+			cons[i] = frame_scale * (freq[bin(i + pay_car_off)] * conj(prev[i]));
 	}
 
-	// more resolution after rounding, which int16_t holds without clipping even the strong tones on
-	// fading channels, quantize() caps the slope
+	// a fixed precision, as estimating it for each symbol would scale a faded symbol back up. It maps
+	// the average tone to about 127, leaving int16_t room for the strong ones
 	void demap() {
-		float pre = precision();
 		for (int i = 0; i < pay_car_cnt; ++i)
-			mod_soft(code + mod_bits * (symbol_number * pay_car_cnt + i), cons[i], 300 * pre);
+			mod_soft(code + mod_bits * (symbol_number * pay_car_cnt + i), cons[i], 90);
 	}
 
 	int preamble() {
