@@ -1,0 +1,6 @@
+* New sync detection in the frequency domain
+* Header decodes at lower signal levels
+* Payload demodulated by multiplying with the tone before instead of dividing, which roughly doubles the messages decoded near the noise floor in simulation, and helps on fading channels
+* Finer soft bits and a wider polar list decoder
+* Polish translation, thanks to SP1IMJ
+* Replaced the deprecated AudioTrack constructor
